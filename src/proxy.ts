@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getToken } from 'next-auth/jwt'
 
 const locales = ['fa', 'en']
 const defaultLocale = 'fa'
@@ -44,18 +43,21 @@ export async function proxy(request: NextRequest) {
   // Get the current locale from pathname
   const currentLocale = pathname.split('/')[1] || defaultLocale
 
-  // Check authentication status
-  const token = await getToken({
-    req: request,
-    secret: process.env.NEXTAUTH_SECRET,
-  })
+  // Session presence check.
+  // NOTE: auth uses strategy 'database', so the cookie holds an opaque
+  // session token (not a JWT) — getToken() cannot decode it here.
+  // Real verification happens server-side via getServerSession in pages.
+  const sessionCookie =
+    request.cookies.get('next-auth.session-token') ??
+    request.cookies.get('__Secure-next-auth.session-token')
+  const hasSession = Boolean(sessionCookie?.value)
 
   // Protect routes that require authentication
   const isProtectedRoute = protectedRoutes.some(route =>
     pathWithoutLocale.startsWith(route),
   )
 
-  if (isProtectedRoute && !token) {
+  if (isProtectedRoute && !hasSession) {
     const loginUrl = new URL(`/${currentLocale}/login`, request.url)
     loginUrl.searchParams.set('callbackUrl', pathname)
     return NextResponse.redirect(loginUrl)
@@ -66,7 +68,7 @@ export async function proxy(request: NextRequest) {
     pathWithoutLocale.startsWith(route),
   )
 
-  if (isAuthRoute && token) {
+  if (isAuthRoute && hasSession) {
     const homeUrl = new URL(`/${currentLocale}/`, request.url)
     return NextResponse.redirect(homeUrl)
   }
