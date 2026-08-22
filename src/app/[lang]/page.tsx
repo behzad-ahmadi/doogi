@@ -6,10 +6,10 @@ import { Suspense } from 'react'
 export default async function Home({
   params,
 }: {
-  params: Promise<{ lang: 'en' | 'fa' }>
+  params: Promise<{ lang: string }>
 }) {
   const { lang } = await params
-  const dict = await getDictionary(lang)
+  const dict = await getDictionary(lang === 'en' ? 'en' : 'fa')
 
   return (
     <div className='container mx-auto py-12'>

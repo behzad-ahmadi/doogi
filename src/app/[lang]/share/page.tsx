@@ -6,13 +6,15 @@ import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/lib/auth'
 
 type PageProps = {
-  params: Promise<{ lang: 'en' | 'fa' }>
+  params: Promise<{ lang: string }>
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
 export default async function Share({ params }: PageProps) {
   const resolvedParams = await params
-  const dict = await getDictionary(resolvedParams.lang)
+  const dict = await getDictionary(
+    resolvedParams.lang === 'en' ? 'en' : 'fa',
+  )
 
   const session = await getServerSession(authOptions)
 
