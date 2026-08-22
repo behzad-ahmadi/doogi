@@ -8,8 +8,8 @@ import { revalidateTag } from 'next/cache'
 export async function revalidateStories(lang: string) {
   try {
     // Revalidate using tags (modern approach)
-    revalidateTag(getStoriesTag(lang))
-    revalidateTag(STORIES_TAG) // Also revalidate global stories tag
+    revalidateTag(getStoriesTag(lang), 'max')
+    revalidateTag(STORIES_TAG, 'max') // Also revalidate global stories tag
 
     console.log(`Successfully revalidated stories for language: ${lang}`)
     return { success: true }

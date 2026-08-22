@@ -5,20 +5,12 @@ const locales = ['fa', 'en']
 const defaultLocale = 'fa'
 
 // Protected routes that require authentication
-const protectedRoutes = [
-  '/share',
-  '/profile',
-  '/dashboard',
-  '/settings'
-]
+const protectedRoutes = ['/share', '/profile', '/dashboard', '/settings']
 
 // Public routes that should redirect authenticated users
-const authRoutes = [
-  '/login',
-  '/signup'
-]
+const authRoutes = ['/login', '/signup']
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   // Early return for static assets and API routes - optimized order
@@ -41,26 +33,26 @@ export async function middleware(request: NextRequest) {
   if (!pathnameHasLocale) {
     const newPathname =
       pathname === '/' ? `/${defaultLocale}` : `/${defaultLocale}${pathname}`
-    
+
     const redirectUrl = new URL(newPathname, request.url)
     return NextResponse.redirect(redirectUrl, 308)
   }
 
   // Extract the path without locale for route protection checks
   const pathWithoutLocale = pathname.replace(/^\/[a-z]{2}/, '') || '/'
-  
+
   // Get the current locale from pathname
   const currentLocale = pathname.split('/')[1] || defaultLocale
 
   // Check authentication status
-  const token = await getToken({ 
-    req: request, 
-    secret: process.env.NEXTAUTH_SECRET 
+  const token = await getToken({
+    req: request,
+    secret: process.env.NEXTAUTH_SECRET,
   })
 
   // Protect routes that require authentication
-  const isProtectedRoute = protectedRoutes.some(route => 
-    pathWithoutLocale.startsWith(route)
+  const isProtectedRoute = protectedRoutes.some(route =>
+    pathWithoutLocale.startsWith(route),
   )
 
   if (isProtectedRoute && !token) {
@@ -70,8 +62,8 @@ export async function middleware(request: NextRequest) {
   }
 
   // Redirect authenticated users away from auth pages
-  const isAuthRoute = authRoutes.some(route => 
-    pathWithoutLocale.startsWith(route)
+  const isAuthRoute = authRoutes.some(route =>
+    pathWithoutLocale.startsWith(route),
   )
 
   if (isAuthRoute && token) {

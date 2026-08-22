@@ -11,11 +11,14 @@ export const authOptions = {
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      // lets users who registered with email/password sign in with Google
+      // when the emails match (avoids OAuthAccountNotLinked errors)
+      allowDangerousEmailAccountLinking: true,
       authorization: {
         params: {
           scope: 'openid email profile',
           access_type: 'offline',
-          prompt: 'consent',
+          prompt: 'select_account',
         },
       },
     }),
@@ -72,14 +75,12 @@ export const authOptions = {
   },
 
   callbacks: {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     async session({ session, user }: { session: any; user: any }) {
       if (session.user && user) {
         session.user.id = user.id
       }
       return session
     },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     async jwt({ token, user }: { token: any; user: any }) {
       if (user) {
         token.id = user.id
@@ -95,10 +96,10 @@ export const authOptions = {
       if (new URL(url).origin === baseUrl) {
         return url
       }
-      
+
       // Try to extract language from the current URL or callback URL
       let detectedLang = 'fa' // Default to Persian as per middleware
-      
+
       // Check if URL contains language parameter
       if (url.includes('callbackUrl=')) {
         const callbackUrl = decodeURIComponent(url.split('callbackUrl=')[1])
@@ -114,7 +115,7 @@ export const authOptions = {
           detectedLang = pathSegments[0]
         }
       }
-      
+
       // Default redirect to home page with detected language
       return `${baseUrl}/${detectedLang}`
     },
