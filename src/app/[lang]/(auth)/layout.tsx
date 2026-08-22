@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 
 type AuthLayoutProps = {
   children: React.ReactNode
-  params: Promise<{ lang: 'en' | 'fa' }>
+  params: Promise<{ lang: string }>
 }
 
 export async function generateMetadata({

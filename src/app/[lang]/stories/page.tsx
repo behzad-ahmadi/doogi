@@ -2,7 +2,7 @@ import Stories from '@/components/Stories'
 
 interface PageProps {
   params: Promise<{
-    lang: 'en' | 'fa'
+    lang: string
   }>
 }
 

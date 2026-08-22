@@ -7,9 +7,10 @@ import Link from 'next/link'
 export default async function Stories({
   params,
 }: {
-  params: Promise<{ lang: 'en' | 'fa' }>
+  params: Promise<{ lang: string }>
 }) {
-  const { lang } = await params
+  const { lang: rawLang } = await params
+  const lang = rawLang === 'en' ? ('en' as const) : ('fa' as const)
   const dict = await getDictionary(lang)
 
   let words: WordWithChild[] = []
