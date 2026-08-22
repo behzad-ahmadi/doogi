@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 const locales = ['fa', 'en']
 const defaultLocale = 'fa'
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   // Early return for static assets and API routes - optimized order

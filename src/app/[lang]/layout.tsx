@@ -51,9 +51,10 @@ export default async function RootLayout({
   params,
 }: {
   children: React.ReactNode
-  params: Promise<{ lang: 'en' | 'fa' }>
+  params: Promise<{ lang: string }>
 }) {
-  const { lang } = await params
+  const { lang: rawLang } = await params
+  const lang = rawLang === 'en' ? ('en' as const) : ('fa' as const)
   const dict = await getDictionary(lang)
 
   return (

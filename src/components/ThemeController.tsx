@@ -2,17 +2,16 @@
 
 import { useLanguage } from '@/src/contexts/language-context'
 import { useTheme } from '@/src/contexts/theme-context'
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
 export default function ThemeController() {
   const { dict } = useLanguage()
   const { theme, setTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
-
-  // Only show theme icon after component is mounted
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  )
 
   // Don't render theme icon during SSR
   const themeIcon = mounted

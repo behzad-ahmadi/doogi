@@ -27,8 +27,8 @@ export default function Loading() {
             key={i}
             className='absolute w-1 h-1 bg-primary/30 rounded-full animate-ping'
             style={{
-              top: `${20 + Math.random() * 60}%`,
-              left: `${20 + Math.random() * 60}%`,
+              top: `${20 + ((i * 37) % 60)}%`,
+              left: `${20 + ((i * 53) % 60)}%`,
               animationDelay: `${i * 0.2}s`,
               animationDuration: '1.5s',
             }}

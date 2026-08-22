@@ -15,8 +15,6 @@ export const authOptions = {
     error: '/fa/auth/error',
   },
   secret: process.env.NEXTAUTH_SECRET,
-  // Essential for production - Vercel will auto-set NEXTAUTH_URL
-  url: process.env.NEXTAUTH_URL || process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000',
   providers: [
     Credentials({
       name: 'Credentials',
@@ -38,6 +36,7 @@ export const authOptions = {
     Google({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      allowDangerousEmailAccountLinking: true,
       authorization: {
         params: {
           prompt: "select_account",
@@ -66,40 +65,11 @@ export const authOptions = {
       return session
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    async signIn({ user, account }: any) {
-      try {
-        // Allow OAuth sign-ins
-        if (account?.provider === 'google') {
-          // Check if user exists in database
-          if (user?.email) {
-            const existingUser = await prisma.user.findUnique({
-              where: { email: user.email }
-            })
-            
-            // If user doesn't exist, create them
-            if (!existingUser) {
-              await prisma.user.create({
-                data: {
-                  email: user.email,
-                  name: user.name || '',
-                  image: user.image || null,
-                }
-              })
-            }
-          }
-          return true
-        }
-        
-        // Allow credentials sign-ins
-        if (account?.provider === 'credentials') {
-          return true
-        }
-        
-        return false
-      } catch (error) {
-        console.error('SignIn callback error:', error)
-        return false
-      }
+    async signIn({ account }: any) {
+      // PrismaAdapter handles user creation and account linking.
+      return (
+        account?.provider === 'google' || account?.provider === 'credentials'
+      )
     },
   },
 }
