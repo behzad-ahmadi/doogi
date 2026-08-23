@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import prisma from '@/lib/prisma'
+import { STORIES_TAG, getStoriesTag } from '@/lib/cache-tags'
 
 export async function POST(req: Request) {
   try {
@@ -18,17 +20,22 @@ export async function POST(req: Request) {
       )
     }
 
+    const lang = language === 'en' ? ('en' as const) : ('fa' as const)
+
     // Create word entry with child name
     const created = await prisma.word.create({
       data: {
         originalWord: word,
         childWord: word,
         explanation,
-        language: language ?? 'fa',
+        language: lang,
         isPublic: true,
         childName: childName,
       },
     })
+
+    revalidateTag(getStoriesTag(lang), 'max')
+    revalidateTag(STORIES_TAG, 'max')
 
     return NextResponse.json({ ok: true, word: created }, { status: 201 })
   } catch (err) {
