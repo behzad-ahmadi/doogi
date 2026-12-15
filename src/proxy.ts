@@ -16,6 +16,8 @@ export async function proxy(request: NextRequest) {
   if (
     pathname.startsWith('/_next/') ||
     pathname.startsWith('/static/') ||
+    pathname.startsWith('/garden/') ||
+    /^\/(?:apple-icon|icon[01])\.(?:png|svg)$/.test(pathname) ||
     pathname.startsWith('/api/auth/') ||
     pathname.startsWith('/api/') ||
     pathname === '/favicon.ico'

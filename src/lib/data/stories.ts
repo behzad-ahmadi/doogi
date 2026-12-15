@@ -15,7 +15,7 @@ export function getStoriesCacheKey(lang: 'en' | 'fa') {
   return `stories-${lang}`
 }
 
-export async function getPublicStories(lang: 'en' | 'fa'): Promise<WordWithChild[]> {
+export async function getPublicStories(lang: 'en' | 'fa', take?: number): Promise<WordWithChild[]> {
   try {
     // Use unstable_cache for proper caching with tags
     return await unstable_cache(
@@ -30,6 +30,7 @@ export async function getPublicStories(lang: 'en' | 'fa'): Promise<WordWithChild
             childName: true,
           },
           orderBy: { createdAt: 'desc' },
+          take,
         })
         // Ensure createdAt is a proper Date object
         return words.map(word => ({
@@ -37,7 +38,7 @@ export async function getPublicStories(lang: 'en' | 'fa'): Promise<WordWithChild
           createdAt: new Date(word.createdAt)
         }))
       },
-      [getStoriesCacheKey(lang)],
+      [getStoriesCacheKey(lang), String(take ?? 'all')],
       { 
         tags: [STORIES_TAG, getStoriesTag(lang)],
         revalidate: 3600 // 1 hour cache duration

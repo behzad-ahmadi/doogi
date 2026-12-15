@@ -1,96 +1,46 @@
 'use client'
 
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
-import { useRouter } from 'next/navigation'
-import { toast } from 'react-toastify'
-import Input from './ui/Input'
-import { Textarea } from './ui/Textarea'
-import { Button } from './ui/Button'
+import { useActionState, useState } from 'react'
 import { useLanguage } from '@/contexts/language-context'
-import { publishWord } from '@/lib/actions/words'
-
-const shareSchema = z.object({
-  childName: z.string().min(1, 'share.validation.childName'),
-  word: z.string().min(1, 'share.validation.childWord'),
-  explanation: z.string().min(1, 'share.validation.explanation'),
-})
-
-type ShareFormData = z.infer<typeof shareSchema>
+import { publishWordForm } from '@/lib/actions/words'
+import { wordLimits } from '@/lib/word-input'
 
 export default function ShareForm() {
   const { dict, lang } = useLanguage()
-  const router = useRouter()
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isDirty, isSubmitting },
-  } = useForm<ShareFormData>({
-    resolver: zodResolver(shareSchema),
-    defaultValues: {
-      childName: '',
-      word: '',
-      explanation: '',
-    },
-  })
-
-  const onSubmit = async (data: ShareFormData) => {
-    try {
-      await publishWord({
-        childName: data.childName,
-        word: data.word,
-        explanation: data.explanation,
-        language: lang,
-      })
-
-      toast.success(dict.share.success)
-      reset()
-      router.push(`/${lang}/stories`)
-    } catch (e) {
-      console.log('error', e)
-      toast.error(dict.share.error)
-    }
-  }
+  const [values, setValues] = useState({ childName: '', word: '', explanation: '' })
+  const [status, formAction, pending] = useActionState(publishWordForm, null)
+  const fields = [
+    { name: 'childName', label: lang === 'fa' ? 'اسم مستعار' : 'Nickname', placeholder: lang === 'fa' ? 'مثلاً: جوجه' : 'e.g. Little Peep' },
+    { name: 'word', label: dict.share.childWord, placeholder: dict.share.childWordPlaceholder },
+    { name: 'explanation', label: dict.share.explanation, placeholder: dict.share.explanationPlaceholder },
+  ] as const
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className='space-y-4'>
-      <Input
-        label={dict.share.childName}
-        placeholder={dict.share.childNamePlaceholder}
-        {...register('childName')}
-        error={
-          isDirty && errors.childName
-            ? dict.share.validation.childName
-            : undefined
+    <form action={formAction} className='space-y-5'>
+      <input type='hidden' name='language' value={lang} />
+      {fields.map(field => {
+        const id = 'share-' + field.name
+        const props = {
+          id, name: field.name, placeholder: field.placeholder, maxLength: wordLimits[field.name],
+          required: true, value: values[field.name],
+          onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+            setValues({ ...values, [field.name]: event.target.value }),
         }
-      />
-
-      <Input
-        label={dict.share.childWord}
-        placeholder={dict.share.childWordPlaceholder}
-        {...register('word')}
-        error={
-          isDirty && errors.word ? dict.share.validation.childWord : undefined
-        }
-      />
-
-      <Textarea
-        label={dict.share.explanation}
-        placeholder={dict.share.explanationPlaceholder}
-        {...register('explanation')}
-        error={
-          isDirty && errors.explanation
-            ? dict.share.validation.explanation
-            : undefined
-        }
-      />
-
-      <Button type='submit' size='block' isLoading={isSubmitting}>
-        {isSubmitting ? dict.share.submitting : dict.share.submit}
-      </Button>
+        return (
+          <div className='space-y-1.5' key={field.name}>
+            <label htmlFor={id} className='block'>{field.label}</label>
+            {field.name === 'explanation'
+              ? <textarea {...props} className='textarea w-full' />
+              : <input {...props} className='input w-full' />}
+          </div>
+        )
+      })}
+      {status && <p role='alert' className='text-error text-sm'>{status === 'invalid'
+        ? dict.share.error
+        : (lang === 'fa' ? 'ثبت نشد. لطفاً دوباره تلاش کنید.' : 'Could not save your word. Please try again.')}</p>}
+      <button type='submit' disabled={pending} className='garden-pill w-full disabled:opacity-70'>
+        {pending ? dict.share.submitting : dict.share.submit}
+      </button>
     </form>
   )
 }

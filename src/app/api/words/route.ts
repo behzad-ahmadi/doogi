@@ -1,45 +1,30 @@
 import { NextResponse } from 'next/server'
 import { revalidateTag } from 'next/cache'
-import prisma from '@/lib/prisma'
 import { STORIES_TAG, getStoriesTag } from '@/lib/cache-tags'
+import { savePublicWord } from '@/lib/data/publish-word'
 
 export async function POST(req: Request) {
+  if (req.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+    return NextResponse.json({ ok: false, error: 'JSON required' }, { status: 415 })
+  }
+
+  let body: unknown
   try {
-    const body = await req.json()
-    const { childName, word, explanation, language } = body as {
-      childName: string
-      word: string
-      explanation: string
-      language?: 'fa' | 'en'
+    body = await req.json()
+  } catch {
+    return NextResponse.json({ ok: false, error: 'Invalid input' }, { status: 400 })
+  }
+
+  try {
+    const result = await savePublicWord(body)
+    if (!result.ok) {
+      return NextResponse.json({ ok: false, error: result.reason }, { status: result.reason === 'unauthorized' ? 401 : 400 })
     }
-
-    if (!childName || !word || !explanation) {
-      return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 },
-      )
-    }
-
-    const lang = language === 'en' ? ('en' as const) : ('fa' as const)
-
-    // Create word entry with child name
-    const created = await prisma.word.create({
-      data: {
-        originalWord: word,
-        childWord: word,
-        explanation,
-        language: lang,
-        isPublic: true,
-        childName: childName,
-      },
-    })
-
-    revalidateTag(getStoriesTag(lang), 'max')
-    revalidateTag(STORIES_TAG, 'max')
-
-    return NextResponse.json({ ok: true, word: created }, { status: 201 })
-  } catch (err) {
-    console.error('Error creating word', err)
-    return NextResponse.json({ error: 'Server error' }, { status: 500 })
+    revalidateTag(getStoriesTag(result.language), { expire: 0 })
+    revalidateTag(STORIES_TAG, { expire: 0 })
+    return NextResponse.json({ ok: true, word: { id: result.id, language: result.language } }, { status: 201 })
+  } catch (error) {
+    console.error('Unable to publish word', error)
+    return NextResponse.json({ ok: false, error: 'Unable to publish' }, { status: 500 })
   }
 }
