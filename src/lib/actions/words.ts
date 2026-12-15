@@ -1,33 +1,34 @@
 'use server'
 
 import { updateTag } from 'next/cache'
-import prisma from '@/lib/prisma'
+import { redirect } from 'next/navigation'
 import { STORIES_TAG, getStoriesTag } from '@/lib/cache-tags'
+import { savePublicWord } from '@/lib/data/publish-word'
 
-export type PublishWordInput = {
-  childName: string
-  word: string
-  explanation: string
-  language: string
-}
-
-export async function publishWord(input: PublishWordInput) {
-  const language = input.language === 'en' ? 'en' : 'fa'
-
-  const created = await prisma.word.create({
-    data: {
-      originalWord: input.word,
-      childWord: input.word,
-      explanation: input.explanation,
+export async function publishWordForm(
+  _previous: 'invalid' | 'failed' | null,
+  form: FormData,
+): Promise<'invalid' | 'failed' | null> {
+  const language = form.get('language') === 'en' ? 'en' : 'fa'
+  let result
+  try {
+    result = await savePublicWord({
+      childName: form.get('childName'),
+      word: form.get('word'),
+      explanation: form.get('explanation'),
       language,
-      isPublic: true,
-      childName: input.childName,
-    },
-    select: { id: true },
-  })
+    })
+  } catch (error) {
+    console.error('Unable to publish word', error)
+    return 'failed'
+  }
 
-  updateTag(getStoriesTag(language))
+  if (!result.ok && result.reason === 'unauthorized') {
+    redirect(`/${language}/login?callbackUrl=${encodeURIComponent('/' + language + '/share')}`)
+  }
+  if (!result.ok) return 'invalid'
+
+  updateTag(getStoriesTag(result.language))
   updateTag(STORIES_TAG)
-
-  return { id: created.id, language }
+  redirect(`/${result.language}/stories`)
 }

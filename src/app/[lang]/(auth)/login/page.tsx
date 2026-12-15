@@ -10,6 +10,10 @@ import { toast } from 'react-toastify'
 export default function LoginPage() {
   const { dict, lang } = useLanguage()
   const router = useRouter()
+  function destination() {
+    const next = new URLSearchParams(window.location.search).get('callbackUrl')
+    return next === `/${lang}/share` ? next : `/${lang}`
+  }
   const [isLoading, setIsLoading] = useState(false)
   const [formData, setFormData] = useState({
     email: '',
@@ -71,7 +75,7 @@ export default function LoginPage() {
         const session = await getSession()
         if (session) {
           toast.success('Successfully signed in!')
-          router.push(`/${lang}`)
+          router.push(destination())
         }
       }
     } catch (error) {
@@ -91,7 +95,7 @@ export default function LoginPage() {
     try {
       // Use redirect: true to go to Google's account selection page
       await signIn('google', {
-        callbackUrl: `/${lang}`,
+        callbackUrl: destination(),
       })
     } catch (error) {
       console.error('Google sign in error:', error)

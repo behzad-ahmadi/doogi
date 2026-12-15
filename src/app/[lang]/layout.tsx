@@ -2,12 +2,13 @@ import { getDictionary } from '@/lib/dictionaries'
 import '../globals.css'
 import { cn } from '@/lib/utils'
 
-import Navbar from '@/components/Navbar'
-import Footer from '@/components/Footer'
+import { GardenHeader } from '@/components/garden/Header'
+import { gardenCopy } from '@/components/garden/content'
+import '@/components/garden/garden.css'
+import Link from 'next/link'
 import { ThemeProvider } from '@/contexts/theme-context'
 import { LanguageProvider } from '@/contexts/language-context'
 import ToastProvider from '@/components/ToastProvider'
-import MobileNavbar from '@/components/MobileNavbar'
 import { Viewport } from 'next'
 import { inter, vazirmatn } from '@/lib/fonts'
 import SessionWrapper from '@/components/SessionWrapper'
@@ -99,8 +100,6 @@ export async function generateMetadata({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 }
 
 export async function generateStaticParams() {
@@ -117,6 +116,7 @@ export default async function RootLayout({
   const { lang: rawLang } = await params
   const lang = rawLang === 'en' ? ('en' as const) : ('fa' as const)
   const dict = await getDictionary(lang)
+  const copy = gardenCopy[lang]
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://doogi.ir'
   const isEnglish = lang === 'en'
@@ -157,23 +157,26 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <SessionWrapper>
-        <body
-          className={cn(inter.className, lang === 'fa' && vazirmatn.className)}
-        >
+      <body className={cn('garden-shell', lang === 'fa' ? vazirmatn.className : inter.className)}>
+        <SessionWrapper>
           <ThemeProvider>
             <LanguageProvider dict={dict} lang={lang}>
-              <div className='min-h-dvh flex flex-col max-w-7xl mx-auto relative'>
-                <Navbar />
-                <main className='flex-1 pb-16 md:pb-0'>{children}</main>
-                <Footer />
-                <MobileNavbar />
+              <div className='min-h-dvh flex flex-col'>
+                <GardenHeader lang={lang} />
+                <main className='flex-1'>{children}</main>
+                <footer className='garden-footer'>
+                  <div className='garden-frame'>
+                    <span>{dict.footer.doogi} · {copy.badge}</span>
+                    <Link href={`/${lang}/about`}>{dict.about.title}</Link>
+                    <Link href={`/${lang}/contact`}>{dict.nav.contact}</Link>
+                  </div>
+                </footer>
               </div>
               <ToastProvider />
             </LanguageProvider>
           </ThemeProvider>
-        </body>
-      </SessionWrapper>
+        </SessionWrapper>
+      </body>
     </html>
   )
 }
