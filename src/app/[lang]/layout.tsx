@@ -1,5 +1,6 @@
 import { getDictionary } from '@/lib/dictionaries'
 import '../globals.css'
+import { DOOGI_SITE_ORIGIN } from '@/lib/site-metadata'
 import { cn } from '@/lib/utils'
 
 import { GardenHeader } from '@/components/garden/Header'
@@ -21,7 +22,7 @@ export async function generateMetadata({
   const { lang } = await params
   
   const isEnglish = lang === 'en'
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'
+  const baseUrl = DOOGI_SITE_ORIGIN
 
   const title = isEnglish
     ? 'Doogi - Share Cute Words from Children | Kids Funny Sayings'
@@ -48,17 +49,9 @@ export async function generateMetadata({
       telephone: false,
     },
     metadataBase: new URL(baseUrl),
-    alternates: {
-      canonical: `${baseUrl}/${lang}`,
-      languages: {
-        en: `${baseUrl}/en`,
-        fa: `${baseUrl}/fa`,
-      },
-    },
     openGraph: {
       title,
       description,
-      url: `${baseUrl}/${lang}`,
       siteName: 'Doogi',
       locale: lang === 'en' ? 'en_US' : 'fa_IR',
       type: 'website',
@@ -118,7 +111,7 @@ export default async function RootLayout({
   const dict = await getDictionary(lang)
   const copy = gardenCopy[lang]
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://doogi.ir'
+  const baseUrl = DOOGI_SITE_ORIGIN
   const isEnglish = lang === 'en'
 
   const structuredData = {
