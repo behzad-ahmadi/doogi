@@ -1,4 +1,9 @@
 import { getDictionary } from '@/lib/dictionaries'
+import { localizedPageMetadata } from '@/lib/site-metadata'
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
+  return localizedPageMetadata((await params).lang, '/about')
+}
 
 type PageProps = {
   params: Promise<{ lang: string }>

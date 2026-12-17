@@ -5,6 +5,11 @@ import { gardenCopy, type GardenLang } from '@/components/garden/content'
 import { WordTile } from '@/components/garden/WordTile'
 import DoogiGame from '@/components/doogi-game'
 import { getPublicStories } from '@/lib/data/stories'
+import { localizedPageMetadata } from '@/lib/site-metadata'
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
+  return localizedPageMetadata((await params).lang, '')
+}
 
 async function RecentWords({ lang }: { lang: GardenLang }) {
   const words = await getPublicStories(lang, 3)
