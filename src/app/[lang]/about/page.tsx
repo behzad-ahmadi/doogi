@@ -1,52 +1,33 @@
-import { getDictionary } from '@/lib/dictionaries'
+import Link from 'next/link'
+import { gardenCopy } from '@/components/garden/content'
 import { localizedPageMetadata } from '@/lib/site-metadata'
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   return localizedPageMetadata((await params).lang, '/about')
 }
 
-type PageProps = {
-  params: Promise<{ lang: string }>
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
-}
-
-export default async function About({ params }: PageProps) {
-  const resolvedParams = await params
-  const dict = await getDictionary(resolvedParams.lang === 'en' ? 'en' : 'fa')
-
+export default async function About({ params }: { params: Promise<{ lang: string }> }) {
+  const lang = (await params).lang === 'en' ? 'en' : 'fa'
+  const en = lang === 'en'
+  const c = gardenCopy[lang]
   return (
-    <div className='container mx-auto px-4 py-8'>
-      <div className='max-w-4xl mx-auto'>
-        <h1 className='text-4xl font-bold mb-8 text-center'>
-          {dict.about.title}
-        </h1>
-
-        <div className='card bg-base-100 shadow-xl'>
-          <div className='card-body'>
-            <p className='text-lg leading-relaxed'>{dict.about.content}</p>
-          </div>
-        </div>
-
-        <div className='grid grid-cols-1 md:grid-cols-3 gap-6 mt-8'>
-          <div className='stat bg-base-100 shadow-xl rounded-box'>
-            <div className='stat-title'>Technologies</div>
-            <div className='stat-value text-primary'>4+</div>
-            <div className='stat-desc'>Modern web tools</div>
-          </div>
-
-          <div className='stat bg-base-100 shadow-xl rounded-box'>
-            <div className='stat-title'>Languages</div>
-            <div className='stat-value text-secondary'>2</div>
-            <div className='stat-desc'>English & Persian</div>
-          </div>
-
-          <div className='stat bg-base-100 shadow-xl rounded-box'>
-            <div className='stat-title'>Performance</div>
-            <div className='stat-value text-accent'>Fast</div>
-            <div className='stat-desc'>Optimized build</div>
-          </div>
-        </div>
+    <article className='garden-frame garden-about'>
+      <p className='garden-kicker'>{c.badge}</p>
+      <h1>{en ? 'Why Doogi?' : 'چرا دوگی؟'}</h1>
+      <p>
+        {en
+          ? 'Doogi was the name a kid in our family gave to a walnut. A little word can bring back the way someone said it, long after they’ve learned the grown-up version.'
+          : 'دوگی اسمی بود که یکی از بچه‌های خانواده‌مون روی گردو گذاشته بود. گاهی یه کلمهٔ کوچیک، حتی بعد از اینکه بچه شکل درستش رو یاد می‌گیره، هنوز صداش رو به یادمون میاره.'}
+      </p>
+      <p>
+        {en
+          ? 'This is a notebook for those words. You can read the stories here, or save a word of your own family’s with its meaning and the story behind it.'
+          : 'این دفتر برای نگه‌داشتن همون کلمه‌هاست. می‌تونی قصه‌های اینجا رو بخونی یا واژه‌ای از خونهٔ خودتون رو با معنی و قصه‌ش ثبت کنی.'}
+      </p>
+      <div className='garden-actions'>
+        <Link href={`/${lang}/stories`} className='garden-pill'>{c.all}</Link>
+        <Link href={`/${lang}/share`} className='garden-inline-link'>{c.share}</Link>
       </div>
-    </div>
+    </article>
   )
 }
