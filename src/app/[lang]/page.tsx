@@ -1,7 +1,7 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { gardenCopy, type GardenLang } from '@/components/garden/content'
+import { OriginPrint } from '@/components/garden/OriginPrint'
 import { WordTile } from '@/components/garden/WordTile'
 import DoogiGame from '@/components/doogi-game'
 import { getPublicStories } from '@/lib/data/stories'
@@ -23,30 +23,22 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const lang = (await params).lang === 'en' ? 'en' : 'fa'
   const c = gardenCopy[lang]
   return (
-    <div className='garden-frame'>
+    <div className='garden-frame garden-home'>
       <section className='garden-hero' aria-labelledby='garden-title'>
         <div className='garden-intro'>
-          <p className='garden-kicker'><span aria-hidden='true'>✿</span> {c.badge}</p>
+          <p className='garden-kicker'>{c.badge}</p>
           <h1 id='garden-title'>{c.title}<br /><em>{c.accent}</em></h1>
           <p className='garden-lead'>{c.intro}</p>
           <div className='garden-actions'>
-            <Link href={`/${lang}/share`} className='garden-pill'>{c.share} <span aria-hidden='true'>＋</span></Link>
-            <a href='#play' className='garden-pill garden-outline'><span aria-hidden='true' className='garden-play-icon'>▷</span> {c.play}</a>
+            <Link href={`/${lang}/share`} className='garden-pill'>{c.share}</Link>
+            <a href='#play' className='garden-inline-link'>{c.play} <span aria-hidden='true'>↓</span></a>
           </div>
         </div>
-        <div className='garden-stage'>
-          <span className='garden-stage-spark one' aria-hidden='true'>✦</span>
-          <span className='garden-stage-spark two' aria-hidden='true'>✧</span>
-          <Image unoptimized preload src='/garden/doogi-garden.webp' alt={c.illustration} width={800} height={551} className='garden-mascot' />
-          <div className='garden-tag'>
-            <span className='garden-seed-icon' aria-hidden='true'>✿</span>
-            <div><small>{c.seed}</small><strong>{c.word}</strong><p>{c.meaning}</p></div>
-          </div>
-        </div>
+        <OriginPrint lang={lang} />
       </section>
       <section id='play' className='garden-game' aria-labelledby='play-title'>
         <header className='garden-game-heading'>
-          <p className='garden-kicker'><span aria-hidden='true'>✧</span> {c.browse}</p>
+          <p className='garden-kicker'>{c.gameLabel}</p>
           <h2 id='play-title'>{c.playTitle}</h2>
           <p>{c.playText}</p>
         </header>

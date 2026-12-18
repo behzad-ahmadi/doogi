@@ -4,19 +4,23 @@ import { useActionState, useState } from 'react'
 import { useLanguage } from '@/contexts/language-context'
 import { publishWordForm } from '@/lib/actions/words'
 import { wordLimits } from '@/lib/word-input'
+import { readChildNames, rememberChildName, suggestChildNames } from '@/lib/child-name-history'
 
-export default function ShareForm() {
+export default function ShareForm({ historyKey }: { historyKey: string }) {
   const { dict, lang } = useLanguage()
   const [values, setValues] = useState({ childName: '', word: '', explanation: '' })
+  const [nameHistory, setNameHistory] = useState<string[]>([])
+  const [showSuggestions, setShowSuggestions] = useState(false)
+  const suggestions = showSuggestions ? suggestChildNames(nameHistory, values.childName) : []
   const [status, formAction, pending] = useActionState(publishWordForm, null)
   const fields = [
-    { name: 'childName', label: lang === 'fa' ? 'اسم مستعار' : 'Nickname', placeholder: lang === 'fa' ? 'مثلاً: جوجه' : 'e.g. Little Peep' },
+    { name: 'childName', label: dict.share.childName, placeholder: lang === 'fa' ? 'نام کوچک فرزند' : 'Child’s first name' },
     { name: 'word', label: dict.share.childWord, placeholder: dict.share.childWordPlaceholder },
     { name: 'explanation', label: dict.share.explanation, placeholder: dict.share.explanationPlaceholder },
   ] as const
 
   return (
-    <form action={formAction} className='space-y-5'>
+    <form action={formAction} onSubmit={() => { rememberChildName(historyKey, values.childName) }} className='space-y-5'>
       <input type='hidden' name='language' value={lang} />
       {fields.map(field => {
         const id = 'share-' + field.name
@@ -29,7 +33,31 @@ export default function ShareForm() {
         return (
           <div className='space-y-1.5' key={field.name}>
             <label htmlFor={id} className='block'>{field.label}</label>
-            {field.name === 'explanation'
+            {field.name === 'childName' ? (
+              <div
+                onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setShowSuggestions(false) }}
+                onKeyDown={event => { if (event.key === 'Escape') setShowSuggestions(false) }}
+              >
+                <input {...props} className='input w-full' autoComplete='off'
+                  onFocus={() => { setNameHistory(readChildNames(historyKey)); setShowSuggestions(true) }}
+                  onChange={event => { props.onChange(event); setShowSuggestions(true) }}
+                />
+                {suggestions.length > 0 && (
+                  <ul className='garden-name-suggestions' aria-label={lang === 'fa' ? 'نام‌های پیشنهادی' : 'Suggested names'}>
+                    {suggestions.map(name => (
+                      <li key={name}>
+                        <button type='button' dir='auto' onClick={event => {
+                          setValues(previous => ({ ...previous, childName: name }))
+                          const input = event.currentTarget.closest('ul')?.previousElementSibling
+                          if (input instanceof HTMLInputElement) input.focus()
+                          setShowSuggestions(false)
+                        }}>{name}</button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : field.name === 'explanation'
               ? <textarea {...props} className='textarea w-full' />
               : <input {...props} className='input w-full' />}
           </div>

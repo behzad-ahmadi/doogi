@@ -21,12 +21,20 @@ export function render(ctx: CanvasRenderingContext2D, w: number, h: number, x: n
     ctx.fillStyle = color; ctx.fill()
   }
   const sky = ctx.createLinearGradient(0, 0, w * .18, h)
-  sky.addColorStop(0, '#d6e5bb'); sky.addColorStop(1, '#75905b')
+  sky.addColorStop(0, '#f6e7b9'); sky.addColorStop(.57, '#d2dcb0'); sky.addColorStop(1, '#627d57')
   ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h)
   ell(-3.9, 3.2, -3, .64, .64, '#ffefb9')
-  poly([[-6,0,-6], [6,0,-6], [6,0,6], [-6,0,6]], '#98bb76')
-  for (let j = -5; j < 5; j++) for (let i = -5; i < 5; i++) {
-    if ((i + j) % 2 === 0) poly([[i,0,j],[i+1,0,j],[i+1,0,j+1],[i,0,j+1]], '#90b36f')
+  // Terraced paper edges and a meandering trail give the glade a readable depth.
+  for (let i = 0; i < 3; i++) {
+    const a = 6.1 + i*.2, b = 5.6 + i*.17, y = -.21*i
+    poly([[-a,y,-b],[a,y,-b],[a,y,b],[-a,y,b]], ['#98b574','#8f8452','#5c6946'][i])
+  }
+  poly([[-6,0,-5.5], [6,0,-5.5], [6,0,5.5], [-6,0,5.5]], '#98b574')
+  const trail: Point[] = [[-.65,0,5.5],[-1.65,0,2.6],[-.7,0,1.1],[.85,0,.45],[1.55,0,-1], [.5,0,-2.3],[-.7,0,-3.5],[-.6,0,-5.5]]
+  poly([...trail, ...[...trail].reverse().map(([a,b,c]):Point => [a + .88,b,c])], '#dac591')
+  for(let i=0;i<30;i++) {
+    const a=Math.sin(4.19*i)*4.8, b=Math.cos(79.1*i)*4.5
+    ell(a,.005,b,.095+(i%3)*.019,.023,'#50694827')
   }
   const objects: { depth: number, draw: () => void }[] = []
   const trees = [[-4.9, -3.4], [4.5, -2.9], [4.7, 1.1], [-4.7, 2], [-3.6, -4.5], [2.4,-4.5]]
@@ -52,6 +60,7 @@ export function render(ctx: CanvasRenderingContext2D, w: number, h: number, x: n
       ell(a,.03,b,.32,.11,'#4f6c3e55')
       ell(a,.51,b,.35,.34,'#fff0a36b')
       ell(a,.51,b,.24,.25,'#fff0a38c')
+      poly([[a-.025,.98,b],[a,.91,b],[a+.025,.98,b],[a,1.04,b]],'#fff7db')
       poly([[a-.13,.5,b],[a,.71,b],[a+.13,.5,b],[a,.32,b]], '#fff6b8')
       poly([[a,.71,b],[a+.13,.5,b],[a,.32,b],[a+.022,.51,b]], '#eaa646')
     }})

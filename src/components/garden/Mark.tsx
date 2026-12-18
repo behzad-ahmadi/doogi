@@ -1,12 +1,9 @@
 export function Mark({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox='0 0 42 42' width='42' height='42' aria-hidden='true'>
-      <rect width='42' height='42' rx='14' fill='#e9efad' />
-      <path d='M21 15c2-7 7-8 12-6-2 5-6 7-12 6Z' fill='#56813a' />
-      <path d='M20 15c-5-7-11-3-12 3-5 8 2 17 10 16 2-1 4-1 6 0 9 0 14-9 10-17-2-5-8-7-14-2Z' fill='#a45b33' />
-      <path d='M18 15c-4 4 1 6-1 10-2 4 0 7 3 9' fill='none' stroke='#713b2a' strokeWidth='1.3' strokeLinecap='round' />
-      <circle cx='22' cy='23' r='1.2' fill='#2c241a' /><circle cx='28' cy='23' r='1.2' fill='#2c241a' />
-      <path d='M23 27q2 3 4 0' fill='none' stroke='#2c241a' strokeWidth='1.1' strokeLinecap='round' />
+    <svg className={className} viewBox='0 0 40 40' width='36' height='36' aria-hidden='true'>
+      <rect x='1' y='1' width='38' height='38' rx='4' fill='#ead8b7' stroke='#bba78b' />
+      <path d='M9 23c-3-4 0-10 5-11 2-4 7-4 10-2 6-1 9 4 8 8 3 5-1 10-5 11-3 3-8 4-11 1-4 1-7-3-7-7Z' fill='#c78050' stroke='#693d2d' strokeWidth='1.5' />
+      <path d='M19 10c-5 5 1 7-2 11-2 4 5 5 3 10m-7-16c-2 3 1 5-1 8m12-10c-3 3 1 6-2 9m7-6c-3 3-1 6-4 10' stroke='#693d2d' strokeWidth='1.4' strokeLinecap='round' fill='none' />
     </svg>
   )
 }
