@@ -122,3 +122,12 @@
   .garden-nav .garden-pill-small { padding-inline: .55rem; font-size: .78rem; }
 }
 @media (prefers-reduced-motion: reduce) { .garden-pill { transition: none; } }
+.garden-name-suggestions {
+  margin: .35rem 0 0; max-height: 10rem; overflow-y: auto; padding: .25rem;
+  border: 1px solid var(--line); border-radius: .25rem; background: var(--panel);
+}
+.garden-name-suggestions button {
+  display: block; width: 100%; min-height: 44px; padding: .45rem .65rem;
+  text-align: start; cursor: pointer;
+}
+.garden-name-suggestions button:hover, .garden-name-suggestions button:focus-visible { background: var(--mint); }

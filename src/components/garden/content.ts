@@ -22,7 +22,7 @@ export const gardenCopy = {
     signIn: 'ورود',
     account: 'حساب من',
     signOut: 'خروج',
-    formNote: 'این نوشته عمومی می‌شه. اسم مستعار بذارید و اطلاعات شخصی اضافه نکنید.',
+    formNote: 'این نوشته عمومی است. فقط نام کوچک فرزند را بنویسید و نام خانوادگی یا اطلاعات شناسایی دیگر را وارد نکنید.',
   },
   en: {
     badge: 'A notebook of childhood words',
@@ -47,7 +47,7 @@ export const gardenCopy = {
     signIn: 'Sign in',
     account: 'My account',
     signOut: 'Sign out',
-    formNote: 'This will be public. Use a nickname and leave out personal details.',
+    formNote: 'This will be public. Use your child’s first name only and leave out surnames or other identifying details.',
   },
 } as const
 
